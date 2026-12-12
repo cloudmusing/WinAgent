@@ -1,0 +1,72 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- SQL Server 工作台插件（右栏容器化分期 B，2026-10-23）：自宿主整体迁出——
+       ISidePanePlugin（左树/编辑器/结果区页签）+ IDocumentPlugin（sql_* 四工具，v1.3 全字段：
+       RunsOffSta/StrongAsk/ExcludeFromSubAgents/权限卡委托/动态标题）+ IPromptSectionProvider。
+       LLM 通道零参与（Matches 恒 false，doctest 同款）。主题经 SqlTheme 令牌表（OnThemeChanged
+       原语驱动），不引宿主 SettingsTheme。契约经 ProjectReference（Private=false，运行时宿主单源解析）。 -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>WinAgent.Sql.Plugin</AssemblyName>
+    <RootNamespace>WinAgent.Sql.Plugin</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Deterministic>true</Deterministic>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\WinAgent.Plugins.Abstractions\WinAgent.Plugins.Abstractions.csproj" Private="false" />
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.7.0" />
+    <PackageReference Include="System.Text.Json" Version="10.0.9" />
+    <PackageReference Include="System.Threading.Channels" Version="10.0.9" />
+    <!-- L1 语义解析（C1，2026-10-23）：TSql160Parser + 修复阶梯（OSS 重构 AST，180.140.0
+         本机实证 tmp/scriptdom-probe；dll ~7MB 用户已裁定接受入 dist） -->
+    <PackageReference Include="Microsoft.SqlServer.TransactSql.ScriptDom" Version="180.140.0" />
+    <!-- L1 容错解析通道（路线 B 切换，2026-10-25 试点 GO）：VS/SSMS 编辑器同源解析器——
+         残缺点包成 Sql*Error 节点继续解析不整树丢弃，节点 Offset 直判光标；Phase0 黄金矩阵
+         12/12（tmp/sqlparser-trial）。dll 8.86MB 随 dist（netstandard2.0 零依赖）。
+         许可证 Microsoft .NET Library EULA（非 MIT，允许随应用分发）。ScriptDom 链保留为
+         竞争回退，灰度稳定后评估移除。 -->
+    <PackageReference Include="Microsoft.SqlServer.Management.SqlParser" Version="180.9.0" />
+    <!-- 页签 UI 是纯 WPF（net472 SDK 工程默认不带 WPF） -->
+    <Reference Include="PresentationCore" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="WindowsBase" />
+    <!-- SqlClient（net472 内置）+ DPAPI（档案密码加密） -->
+    <Reference Include="System.Data" />
+    <Reference Include="System.Security" />
+    <!-- XLSX 导出（SqlXlsx 手写 OOXML 包，零第三方依赖） -->
+    <Reference Include="System.IO.Compression" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="WinAgent.Sql.Plugin.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- 分发包组装（excel 全量拷同款，C1 起）：bin\{cfg}\net472\dist\sql\。输出 dll 全量入包
+       （ScriptDom 等插件私有依赖），宿主单源集（PluginLoader.SharedSingleSource）排除——
+       分发包绝不携带 Abstractions，运行时由宿主代答（excel 首版硬编码清单漏 dll 付过学费）。 -->
+  <Target Name="PackPluginDist" AfterTargets="Build">
+    <PropertyGroup>
+      <PluginId>sql</PluginId>
+      <DistDir>$(OutputPath)dist\$(PluginId)</DistDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <SingleSourceDlls Include="Microsoft.Extensions.AI.Abstractions.dll;System.Text.Json.dll;Microsoft.Bcl.AsyncInterfaces.dll;System.Threading.Channels.dll;System.Buffers.dll;System.Memory.dll;System.Numerics.Vectors.dll;System.Runtime.CompilerServices.Unsafe.dll;System.Threading.Tasks.Extensions.dll;WinAgent.Plugins.Abstractions.dll" />
+      <AllDlls Include="$(TargetDir)*.dll" />
+      <DistRootFiles Include="@(AllDlls)" Exclude="%(SingleSourceDlls.Identity)" Condition="'%(Extension)' == '.dll'" />
+      <DistRootFiles Remove="@(SingleSourceDlls)" />
+      <DistRootFiles Include="$(MSBuildThisFileDirectory)plugin.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(DistRootFiles)" DestinationFolder="$(DistDir)" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="插件分发包: $(DistDir) —— 拷入宿主 plugins\$(PluginId)\ 即完成安装" />
+  </Target>
+
+</Project>

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 插件夹具 runner（Phase 3 §3.4）：netstandard2.0 独立程序集，双形态消费——
+       ①宿主内置安装期校验（host ProjectReference）②插件作者测试工程同源引用
+       （Assert.That(FixtureRunner.RunAll(pluginDir, plugin), Is.Empty) 一行自测）。
+       依赖仅契约 + MEAI.Abstractions + System.Text.Json（回环 HTTP 用 Sockets 手写，
+       不依赖 netfx HttpListener——可移植且免 urlacl/PAC 坑，Phase 3 风险 #3 对策）。 -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>WinAgent.PluginFixtures</AssemblyName>
+    <RootNamespace>WinAgent.PluginFixtures</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Deterministic>true</Deterministic>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\WinAgent.Plugins.Abstractions\WinAgent.Plugins.Abstractions.csproj" Private="false" />
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.7.0" ExcludeAssets="runtime" />
+    <PackageReference Include="System.Text.Json" Version="10.0.9" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+</Project>

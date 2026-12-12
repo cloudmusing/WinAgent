@@ -1,0 +1,73 @@
+{
+  "fixture_version": "1",
+  "provider": "cmdc",
+  "model_id": "zai-org/GLM-5.3",
+  "timeout_s": 10,
+  "skip_warmup": true,
+  "session_work_dir": "D:\\proj\\demo",
+  "messages": [
+    {
+      "role": "user",
+      "text": "把 a.txt 写成 hi"
+    }
+  ],
+  "tools": [
+    {
+      "name": "fs_write",
+      "description": "写文件",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "expect_request": {
+    "count": 1,
+    "headers": {
+      "x-project-slug": "d-proj-demo"
+    },
+    "body": {
+      "config": {
+        "workingDir": "D:\\proj\\demo"
+      },
+      "params": {
+        "model": "zai-org/GLM-5.3",
+        "tools": [
+          {
+            "name": "fs_write",
+            "description": "写文件",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "把 a.txt 写成 hi"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

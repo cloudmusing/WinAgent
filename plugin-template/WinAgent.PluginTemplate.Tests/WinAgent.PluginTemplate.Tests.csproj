@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 模板自测工程（Phase 4 §4.1 TESTING.md 契约）：一行夹具自测。 -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <RootNamespace>WinAgent.PluginTemplate.Tests</RootNamespace>
+    <AssemblyName>WinAgent.PluginTemplate.Tests</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WinAgent.PluginTemplate\WinAgent.PluginTemplate.csproj" />
+    <!-- 夹具 runner + 契约（netstandard2.0）：模板 lib/ 自带，分发包不携带 -->
+    <Reference Include="WinAgent.PluginFixtures">
+      <HintPath>..\WinAgent.PluginTemplate\lib\WinAgent.PluginFixtures.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="WinAgent.Plugins.Abstractions">
+      <HintPath>..\WinAgent.PluginTemplate\lib\WinAgent.Plugins.Abstractions.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <!-- runner 的运行时依赖（STJ 10 闭包）：测试 bin 需可解析 -->
+    <Reference Include="System.IO.Pipelines">
+      <HintPath>..\WinAgent.PluginTemplate\lib\System.IO.Pipelines.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="System.Text.Encodings.Web">
+      <HintPath>..\WinAgent.PluginTemplate\lib\System.Text.Encodings.Web.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- 沙箱工作区 Low 完整性标签坑（同宿主测试工程）：vstest 经 LoadFrom 加载适配器会被 0x80131515 拒绝 -->
+  <Target Name="ResetOutputIntegrityLabels" AfterTargets="Build">
+    <Exec Command="icacls &quot;$(OutDir.TrimEnd(''))&quot; /setintegritylevel Medium /t" ContinueOnError="true" />
+  </Target>
+
+</Project>

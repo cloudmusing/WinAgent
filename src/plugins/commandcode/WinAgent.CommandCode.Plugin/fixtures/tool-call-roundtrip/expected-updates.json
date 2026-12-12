@@ -1,0 +1,7 @@
+{
+  "updates": [
+    "toolCall:call_001:fs_write:{\"path\":\"a.txt\",\"content\":\"hi\"}",
+    "usage:10/3/0",
+    "finish:tool_calls"
+  ]
+}

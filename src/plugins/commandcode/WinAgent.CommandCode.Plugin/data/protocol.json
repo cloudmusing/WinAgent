@@ -1,0 +1,6 @@
+{
+  "comment": "Command Code (cmdc) 协议常量——版本漂移只改本文件（蓝图 §7：CliVersion 外化）。本文件即唯一 canonical 源（宿主内置同名通道已于 2026-11-05 删除，协议常量全归插件）。",
+  "api_url": "https://api.commandcode.ai/alpha/generate",
+  "api_base": "https://api.commandcode.ai",
+  "cli_version": "1.74.3"
+}

@@ -1,0 +1,9 @@
+{
+  "comment": "模型目录（sidecar；缺失回落 DLL 内嵌同源快照）",
+  "models": [
+    {
+      "id": "echo-model",
+      "owned_by": "template"
+    }
+  ]
+}

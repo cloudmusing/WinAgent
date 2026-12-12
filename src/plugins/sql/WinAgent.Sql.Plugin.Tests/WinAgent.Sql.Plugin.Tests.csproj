@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- SQL 插件单测（右栏容器化 B 期，自宿主 WinAgent.Tests 平移）：只读闸对抗矩阵（66+ 例）、
+       状态服务并发/版本/档案/格式化（无库——127.0.0.1,1 回环确定性拒绝）、SQL 构造器转义。
+       连接失败路径属真库人工验收面。 -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <RootNamespace>WinAgent.Sql.Plugin.Tests</RootNamespace>
+    <AssemblyName>WinAgent.Sql.Plugin.Tests</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WinAgent.Sql.Plugin\WinAgent.Sql.Plugin.csproj" />
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.7.0" />
+    <!-- SqlThemeTests 直建 WPF 控件断言重主题（与插件同款裸引用）；System.Xaml=TextComposition 事件类型依赖 -->
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="System.Xaml" />
+    <!-- SqlXlsxTests 解包校验（System.IO.Compression.ZipArchive）+ XDocument 断言 -->
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Xml.Linq" />
+  </ItemGroup>
+
+  <Target Name="ResetOutputIntegrityLabels" AfterTargets="Build">
+    <Exec Command="icacls &quot;$(OutDir.TrimEnd('\'))&quot; /setintegritylevel Medium /t" ContinueOnError="true" />
+  </Target>
+
+</Project>

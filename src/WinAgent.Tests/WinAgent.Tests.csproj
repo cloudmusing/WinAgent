@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- WinAgent 测试工程（Phase 1 蓝图 §9：本仓此前无测试工程，新建即承担插件用例）。
+       net472 对齐宿主；PlatformTarget 钉 x64（宿主 exe 钉死 x64，x86 测试进程加载会 BadImageFormat）。
+       插件加载器用例经 CodeDom（netfx 自带 csc，C#5 语法）现场编译 fixture 插件 DLL。 -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <RootNamespace>WinAgent.Tests</RootNamespace>
+    <AssemblyName>WinAgent.Tests</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <PlatformTarget>x64</PlatformTarget>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <!-- ChatMessageView depute 卡回归用例直接构建 WPF 控件树（STA），
+         需要 WPF 程序集（WindowsBase/PresentationCore/PresentationFramework）。 -->
+    <UseWPF>true</UseWPF>
+    <!-- ChatInputPanel.QuoteToInput 回归用例直接构建 WinForms 控件（STA，2026-11-04「引用到会话」）。 -->
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Web.Extensions" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WinAgent\WinAgent.csproj" />
+    <ProjectReference Include="..\WinAgent.Plugins.Abstractions\WinAgent.Plugins.Abstractions.csproj" />
+  </ItemGroup>
+
+  <!-- 与宿主 csproj 同款 Low 完整性标签坑（沙箱工作区）：vstest 经 Assembly.LoadFrom 加载
+       NUnit3.TestAdapter.dll 时被 0x80131515 拒绝——构建后把输出目录整树重置为 Medium。 -->
+  <Target Name="ResetOutputIntegrityLabels" AfterTargets="Build">
+    <Exec Command="icacls &quot;$(OutDir.TrimEnd('\'))&quot; /setintegritylevel Medium /t" ContinueOnError="true" />
+  </Target>
+
+</Project>
