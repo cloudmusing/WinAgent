@@ -1,0 +1,56 @@
+{
+  "fixture_version": "1",
+  "provider": "cmdc",
+  "model_id": "deepseek/deepseek-v4.1-flash",
+  "timeout_s": 10,
+  "skip_warmup": true,
+  "messages": [
+    {
+      "role": "user",
+      "text": "你好，报一下当前时间。"
+    }
+  ],
+  "expect_request": {
+    "count": 1,
+    "headers": {
+      "authorization": "Bearer user_fixture_placeholder",
+      "x-command-code-version": "${cli_version}",
+      "x-session-id": {
+        "re": "^[0-9a-f-]{36}$"
+      },
+      "x-project-slug": "c-workspace"
+    },
+    "body": {
+      "permissionMode": "standard",
+      "threadId": {
+        "re": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "config": {
+        "workingDir": "C:\\workspace",
+        "environment": "win32"
+      },
+      "params": {
+        "model": "deepseek/deepseek-v4.1-flash",
+        "max_tokens": 64000,
+        "stream": true,
+        "system": [
+          {
+            "type": "text",
+            "text": "You are a helpful assistant."
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "你好，报一下当前时间。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

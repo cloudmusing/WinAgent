@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- CommandCode 插件单测（Phase 1 蓝图 §7：宿主侧 CommandCodeClientTests 的确定性用例原样复刻 +
+       sidecar 一致性 + 零宿主引用断言）。夹具外置（流内错误重试等）整体移交 Phase 3。 -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <RootNamespace>WinAgent.CommandCode.Plugin.Tests</RootNamespace>
+    <AssemblyName>WinAgent.CommandCode.Plugin.Tests</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WinAgent.CommandCode.Plugin\WinAgent.CommandCode.Plugin.csproj" />
+    <ProjectReference Include="..\..\..\WinAgent.Plugins.Abstractions\WinAgent.Plugins.Abstractions.csproj" />
+    <ProjectReference Include="..\..\fixture-runner\WinAgent.PluginFixtures\WinAgent.PluginFixtures.csproj" />
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.7.0" />
+  </ItemGroup>
+
+  <Target Name="ResetOutputIntegrityLabels" AfterTargets="Build">
+    <Exec Command="icacls &quot;$(OutDir.TrimEnd('\'))&quot; /setintegritylevel Medium /t" ContinueOnError="true" />
+  </Target>
+
+</Project>

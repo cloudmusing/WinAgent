@@ -1,0 +1,277 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{5C1A2B3D-1111-4A5B-8C9D-0E1F2A3B4C5D</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>WinAgent</RootNamespace>
+    <AssemblyName>WinAgent</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+    <LangVersion>latest</LangVersion>
+    <!-- 应用图标（2026-12-12 改为 dog）：源 = Resources\app-icon.png（512 RGBA），
+         产线 = tools/dev\make-app-icon.py（16/24/32/48/64/128/256 多尺寸 ICO）。 -->
+    <ApplicationIcon>Resources\app.ico</ApplicationIcon>
+    
+    <!-- 位数钉死（2026-10-03 定稿：目标平台 = Win7 SP1 x64）：显式 PlatformTarget=x64——
+         64 位地址空间充裕（早期 32 位 OOM 分析全部失效），bin\x64\SQLite.Interop 就绪。
+         禁回 Prefer32Bit/x86（"Win7/32 位约束"是早期假设，用户定稿推翻）。 -->
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="WindowsFormsIntegration" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="System.Xaml" />
+    <!-- WinAgent.Core 源码内联（2026-09-30 脱离 源工程）带来的框架引用 -->
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.IO.Compression" />
+    <!-- OS 维护一期 P1a：WMI（System.Management）与 ServiceController（System.ServiceProcess）-->
+    <Reference Include="System.Management" />
+    <Reference Include="System.ServiceProcess" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="HarnessConfig.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="MainWindow.cs" />
+    <!-- 权限照抄 ZCode（2026-10-05）：cmd 语法解析器 + Windows 只读策略表 + 规则策略 -->
+    <Compile Include="Core\Tools\Permissions\ShellCommandParser.cs" />
+    <Compile Include="Core\Tools\Permissions\ReadonlyPolicy.cs" />
+    <Compile Include="Core\Tools\Permissions\PowershellReadonlyPolicy.cs" />
+    <Compile Include="Core\Tools\Permissions\RulePolicy.cs" />
+    <Compile Include="TraceView.cs" />
+    <Compile Include="SettingsWindow.cs" />
+    <Compile Include="Tools\CodeTools.cs" />
+    <Compile Include="Tools\HarnessToolSet.cs" />
+    <Compile Include="Tools\CodingSystemPrompt.cs" />
+    <!-- P0：checkpoint 快照库 + 行级 diff + Diff/回滚窗口 -->
+    <Compile Include="Services\CheckpointStore.cs" />
+    <Compile Include="Services\LineDiff.cs" />
+    <Compile Include="UI\DiffWindow.cs" />
+    <!-- P1：git 结构化只读工具（namespace WinAgent —— HarnessToolSet OwnNamespace 自动收录） -->
+    <Compile Include="Tools\GitTools.cs" />
+    <!-- OS 维护一期 P1a：os_* 只读工具族（同上自动收录；安装目录技能分发见下方 Content） -->
+    <Compile Include="Tools\OsTools.cs" />
+    <Compile Include="Tools\TermTools.cs" />
+    <!-- P2：todo_write 清单工具 -->
+    <Compile Include="Tools\TodoTools.cs" />
+    <!-- P3：MCP 客户端与注册表 -->
+    <Compile Include="Services\Mcp\McpClient.cs" />
+    <Compile Include="Services\Mcp\McpRegistry.cs" />
+    <!-- P4：后台进程 / build_probe / 项目记忆 -->
+    <Compile Include="Tools\BgTools.cs" />
+    <Compile Include="Tools\BuildProbeTools.cs" />
+    <Compile Include="Tools\MemoryTools.cs" />
+    <!-- MCP 服务器 GUI 录入/编辑对话框（WinForms 薄壳 + WPF 表单，设置页 v1.1） -->
+    <Compile Include="UI\McpServerDialog.cs" />
+    <!-- 右侧栏变更对比面板（DiffPane，ZCode 对齐 2026-10-03） -->
+    <Compile Include="UI\DiffPane.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 设置 UI 整套自 旧插件工程 移植（命名空间 旧插件工程.* → WinAgent.*，裁宏安全段） -->
+    <Compile Include="Configuration\ConfigStore.cs" />
+    <Compile Include="Services\Lang.cs" />
+    <Compile Include="UI\ThemeUtils.cs" />
+    <Compile Include="UI\ModelGrouping.cs" />
+    <!-- 供应商聚合纯逻辑（设置页 ZCode 化 2026-10-12 P1）：ProviderRow/ProviderAggregator -->
+    <Compile Include="UI\ProviderAggregation.cs" />
+    <Compile Include="UI\ModelEditDialogWpf.cs" />
+    <!-- 右栏终端(2026-10-19 重写):ConPTY + 完整 VT 解析(VtScreen) + WinForms 自绘(TerminalCanvas) -->
+    <Compile Include="UI\TerminalPane.cs" />
+    <Compile Include="UI\SidePaneRegistry.cs" />
+    <!-- 右栏「插件」页签（2026-11-06 系统维护插件化）：内置能力组＋已装插件列表＋启停开关 -->
+    <Compile Include="UI\PluginsPane.cs" />
+    <Compile Include="UI\Terminal\VtScreen.cs" />
+    <Compile Include="UI\Terminal\TerminalBootstrap.cs" />
+    <Compile Include="UI\Terminal\ConPtySession.cs" />
+    <!-- Win7 回退终端（2026-11-05）：会话接口 + 选择工厂 + 控制台抓屏渲染 + 隐藏控制台代理 -->
+    <Compile Include="UI\Terminal\ITerminalSession.cs" />
+    <Compile Include="UI\Terminal\TerminalSessionFactory.cs" />
+    <Compile Include="UI\Terminal\ConsolePtyRenderer.cs" />
+    <Compile Include="UI\Terminal\ConsolePtyAgent.cs" />
+    <Compile Include="UI\Terminal\ConsolePtySession.cs" />
+    <Compile Include="UI\Terminal\WinptySession.cs" />
+    <Compile Include="UI\Terminal\TermPalette.cs" />
+    <Compile Include="UI\Terminal\TerminalCanvas.cs" />
+    <!-- 输入面板：旧插件工程 最新版 ChatInputPanel（WinForms）移植，剥新建/历史/隐私按钮 -->
+    <Compile Include="UI\InputPanel\ChatInputPanel.cs" />
+    <Compile Include="UI\InputPanel\BorderedRoundedPanel.cs" />
+    <Compile Include="UI\InputPanel\WpfIconRenderer.cs" />
+    <!-- ZCode 式 composer（2026-10-05）：+ 文件引用 / @ 补全 / 技能附着 -->
+    <Compile Include="UI\InputPanel\ComposerAttachment.cs" />
+    <!-- 附件芯片内容预览窗（2026-11-04「引用到会话」配套：芯片点击展开，发送前可确认） -->
+    <Compile Include="UI\InputPanel\AttachmentPreviewPopup.cs" />
+    <Compile Include="UI\Popups\CompletionListPopup.cs" />
+    <Compile Include="Services\ProjectFileIndex.cs" />
+    <!-- 模型选择弹窗（WinAgent ModelPopupPanel + Apple 弹窗基座 复刻） -->
+    <Compile Include="UI\Popups\ModelPopupPanel.cs" />
+    <Compile Include="UI\Popups\ApplePopupBase.cs" />
+    <Compile Include="UI\Popups\LayeredShadowForm.cs" />
+    <Compile Include="UI\Popups\PermissionPalette.cs" />
+    <Compile Include="UI\Wpf\ComboThemeHelper.cs" />
+    <!-- 侧栏 dsh 复刻：行控件/图标几何/调色板（2026-10-01） -->
+    <Compile Include="UI\Sidebar\SidebarControls.cs" />
+    <Compile Include="UI\Wpf\DialogTheme.cs" />
+    <Compile Include="UI\Wpf\FluentControls.cs" />
+    <Compile Include="UI\Wpf\ModelEditView.cs" />
+    <Compile Include="UI\Wpf\ModelEditView.EditMode.cs" />
+    <Compile Include="UI\Wpf\ModelEditView.Suggest.cs" />
+    <Compile Include="UI\Wpf\ModelEditView.InlineApply.cs" />
+    <Compile Include="UI\Wpf\SettingsView.cs" />
+    <Compile Include="UI\Wpf\SettingsViewModel.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- ── WinAgent 源码内联（脱离 源工程，2026-09-30）：命名空间原样保留 → 调用侧零改动 ──
+         Core = agent 引擎/LLM/持久化/技能（151 文件），ChatWpf = 聊天渲染/会话管理控件（19 文件）。
+         仅 3 处内嵌资源/类型解析的硬编码程序集名改为按本程序集动态取。 -->
+    <Compile Include="Core\**\*.cs" />
+    <Compile Include="ChatWpf\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- OS 维护一期 P0：安装目录技能包（源码仓 Resources\skills → 输出 .agents\skills\，
+         SkillResolver 扫描 exe 同级 .agents\skills；用户定稿 2026-10-06，方案 §1） -->
+    <Content Include="Resources\skills\win-health-check\SKILL.md">
+      <Link>.agents\skills\win-health-check\SKILL.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\skills\win-tls-roots-fix\SKILL.md">
+      <Link>.agents\skills\win-tls-roots-fix\SKILL.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\skills\win-disk-space\SKILL.md">
+      <Link>.agents\skills\win-disk-space\SKILL.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\skills\win-boot-triage\SKILL.md">
+      <Link>.agents\skills\win-boot-triage\SKILL.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\skills\win-event-triage\SKILL.md">
+      <Link>.agents\skills\win-event-triage\SKILL.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\skills\win-junk-audit\SKILL.md">
+      <Link>.agents\skills\win-junk-audit\SKILL.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\skills\win-update-repair\SKILL.md">
+      <Link>.agents\skills\win-update-repair\SKILL.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\skills\win-bsod-analysis\SKILL.md">
+      <Link>.agents\skills\win-bsod-analysis\SKILL.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\skills\win-power-sleep\SKILL.md">
+      <Link>.agents\skills\win-power-sleep\SKILL.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\skills\win-security-check\SKILL.md">
+      <Link>.agents\skills\win-security-check\SKILL.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\skills\win-network-repair\SKILL.md">
+      <Link>.agents\skills\win-network-repair\SKILL.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- winpty 0.4.3（MIT，Win7~10 x64 通用）：WINAGENT_TERM_BACKEND=winpty 时由 WinptySession 加载，
+         必须与 WinAgent.exe 同目录（winpty.dll 按自身目录找 winpty-agent.exe）。 -->
+    <Content Include="Resources\winpty\x64\winpty.dll">
+      <Link>winpty.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\winpty\x64\winpty-agent.exe">
+      <Link>winpty-agent.exe</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\winpty\LICENSE">
+      <Link>winpty-LICENSE.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 语言包（Lang.cs 嵌入资源回退：WinAgent.Resources.lang.<culture>.json） -->
+    <EmbeddedResource Include="Resources\lang\zh-CN.json" />
+    <EmbeddedResource Include="Resources\lang\en.json" />
+    <!-- 聊天代码系组合字体：Consolas 等宽 + CJK 雅黑映射 + LineSpacing 1.32。
+         必须 Resource（WPF 资源，pack URI 解析），不能 EmbeddedResource。 -->
+    <Resource Include="Resources\fonts\WinAgentCode.CompositeFont" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- WinAgent.Core 内联带来的直接依赖（原 csproj 同版本）；classic 工程传递引用不流动 -->
+    <PackageReference Include="EasyWindowsTerminalControl" Version="1.0.38" />
+    <PackageReference Include="System.Text.Json" Version="10.0.9" />
+    <PackageReference Include="Jint" Version="4.9.2" />
+    <PackageReference Include="Markdig" Version="0.40.0" />
+    <!-- web_fetch 直连兜底的本地 HTML→Markdown 转换（OpenCode webfetch 语义的 C# 实现，2026-10-14） -->
+    <PackageReference Include="ReverseMarkdown" Version="4.1.0" />
+    <PackageReference Include="System.Data.SQLite.Core" Version="1.0.118" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.9" />
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.7.0" />
+    <PackageReference Include="Microsoft.Extensions.AI" Version="10.7.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- PiAiCs（pi 引擎，独立项目）：开发态优先用同级兄弟工程的 ProjectReference；
+         独立检出/公开发布（无兄弟工程）时自动回退到 lib\PiAiCs.dll。
+         也可用 -p:UseVendoredPiAiCs=true 强制走内置 dll（CI/发布校验用）。 -->
+    <ProjectReference Include="..\..\..\PiAiCs\src\PiAiCs\PiAiCs.csproj"
+                      Condition="'$(UseVendoredPiAiCs)' != 'true' And Exists('..\..\..\PiAiCs\src\PiAiCs\PiAiCs.csproj')">
+      <Name>PiAiCs</Name>
+    </ProjectReference>
+    <Reference Include="PiAiCs"
+               Condition="'$(UseVendoredPiAiCs)' == 'true' Or !Exists('..\..\..\PiAiCs\src\PiAiCs\PiAiCs.csproj')">
+      <HintPath>lib\PiAiCs.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <!-- 插件契约（Phase 1 蓝图 §4）：netstandard2.0，随宿主输出供插件编译引用与运行时类型同一性 -->
+    <ProjectReference Include="..\WinAgent.Plugins.Abstractions\WinAgent.Plugins.Abstractions.csproj">
+      <Name>WinAgent.Plugins.Abstractions</Name>
+    </ProjectReference>
+    <!-- 夹具 runner（Phase 3 §3.4）：宿主安装期校验 + 插件作者测试工程同源引用 -->
+    <ProjectReference Include="..\plugins\fixture-runner\WinAgent.PluginFixtures\WinAgent.PluginFixtures.csproj">
+      <Name>WinAgent.PluginFixtures</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <!-- 沙箱（DSH / Codex 等）会给工作区目录打 Low 完整性标签，据其新编译出来的 exe 会继承该标签，
+       进程随之以低完整性运行、写不了中完整性的 %AppData%——表现为 app.log 一条不写、发消息时
+       SQLite 报 "unable to open database file"（2026-09-30 实测）。构建后把输出 exe 重置为 Medium。 -->
+  <Target Name="ResetExeIntegrityLabel" AfterTargets="Build">
+    <Exec Command="icacls &quot;$(TargetPath)&quot; /setintegritylevel Medium" ContinueOnError="true" />
+  </Target>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

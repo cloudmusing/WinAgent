@@ -1,0 +1,4 @@
+{"type":"reasoning-delta","text":"想一下"}
+{"type":"text-delta","text":"现在是 "}
+{"type":"text-delta","text":"14:00"}
+{"type":"finish","finishReason":"stop","totalUsage":{"inputTokens":12,"outputTokens":5,"cachedInputTokens":2}}

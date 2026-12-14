@@ -1,0 +1,15 @@
+{
+  "id": "template-echo",
+  "name": "Echo 插件模板",
+  "version": "1.0.0",
+  "contract_major": 1,
+  "assembly": "WinAgent.PluginTemplate.dll",
+  "author": "你的名字",
+  "description": "把用户消息原样回显（模板示例，零网络）",
+  "homepage": "",
+  "credential_files": [],
+  "provider_hints": [
+    "template-echo"
+  ],
+  "priority": 100
+}

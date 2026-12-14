@@ -1,0 +1,84 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- WinAgent 插件模板（Phase 4 §4.1）：无宿主源码树可编译——lib/ 自带契约与全部编译引用
+       （锁定版本见 VERSIONS.md），打包时排除（PackPluginDist 只收插件本体）。
+       用法：整目录拷走 → 改 Id（plugin.json + EchoPlugin + 文件夹名）→ msbuild /t:Restore;Build。 -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>WinAgent.PluginTemplate</AssemblyName>
+    <RootNamespace>WinAgent.PluginTemplate</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Deterministic>true</Deterministic>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 编译引用全部走包内 lib/（运行时由宿主单源解析器落到宿主副本——分发包绝不携带这些 DLL） -->
+    <Reference Include="WinAgent.Plugins.Abstractions">
+      <HintPath>lib\WinAgent.Plugins.Abstractions.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.AI.Abstractions">
+      <HintPath>lib\Microsoft.Extensions.AI.Abstractions.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Text.Json">
+      <HintPath>lib\System.Text.Json.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces">
+      <HintPath>lib\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Threading.Channels">
+      <HintPath>lib\System.Threading.Channels.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions">
+      <HintPath>lib\System.Threading.Tasks.Extensions.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Memory">
+      <HintPath>lib\System.Memory.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Buffers">
+      <HintPath>lib\System.Buffers.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe">
+      <HintPath>lib\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="data\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="data\*.json" LogicalName="WinAgent.PluginTemplate.data.%(Filename)%(Extension)" />
+    <Content Include="fixtures\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="fixtures\**\*.ndjson" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- 分发包组装：bin\{cfg}\net472\dist\{你的插件Id}\ = dll + plugin.json + data/ + fixtures/
+       （绝不含 lib/ 的契约与共享单源 DLL——运行时由宿主提供）。改 Id 时同步改下面的 dist 子目录名。 -->
+  <Target Name="PackPluginDist" AfterTargets="Build">
+    <PropertyGroup>
+      <PluginId>template-echo</PluginId>
+      <DistDir>$(OutputPath)dist\$(PluginId)</DistDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <DistRootFiles Include="$(TargetPath)" />
+      <DistRootFiles Include="$(MSBuildThisFileDirectory)plugin.json" />
+      <DistDataFiles Include="$(MSBuildThisFileDirectory)data\*.json" />
+      <DistFixtureFiles Include="$(MSBuildThisFileDirectory)fixtures\**\*.json" />
+      <DistFixtureFiles Include="$(MSBuildThisFileDirectory)fixtures\**\*.ndjson" />
+    </ItemGroup>
+    <Copy SourceFiles="@(DistRootFiles)" DestinationFolder="$(DistDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(DistDataFiles)" DestinationFolder="$(DistDir)\data" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(DistFixtureFiles)" DestinationFiles="@(DistFixtureFiles->'$(DistDir)\fixtures\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="插件分发包: $(DistDir) —— 拷入宿主 plugins\$(PluginId)\ 即完成安装" />
+  </Target>
+
+</Project>

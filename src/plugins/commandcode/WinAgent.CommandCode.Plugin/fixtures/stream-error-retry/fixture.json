@@ -1,0 +1,12 @@
+{
+  "fixture_version": "1",
+  "provider": "cmdc",
+  "model_id": "deepseek/deepseek-v4.1-flash",
+  "timeout_s": 25,
+  "retry_backoff_ms": 100,
+  "skip_warmup": true,
+  "messages": [
+    { "role": "user", "text": "重试我" }
+  ],
+  "expect_request": { "count": 3 }
+}

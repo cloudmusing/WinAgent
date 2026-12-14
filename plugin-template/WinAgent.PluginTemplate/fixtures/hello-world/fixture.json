@@ -1,0 +1,11 @@
+{
+  "fixture_version": "1",
+  "provider": "template-echo",
+  "timeout_s": 5,
+  "messages": [
+    {
+      "role": "user",
+      "text": "hello"
+    }
+  ]
+}

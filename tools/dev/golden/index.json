@@ -1,0 +1,20 @@
+{
+  "_comment": "golden transcript 基线（roadmap §9-3）：按会话标题前缀定位真实会话，断言其工具调用序列与快照一致。逐阶段只增不改——新阶段通过新 case 追加，不得修改既有 case 的期望序列。",
+  "cases": [
+    {
+      "name": "p0-fence-checkpoint-e2e",
+      "titlePrefix": "[run] 用 fs_write_file 创建 note.txt",
+      "expectTools": ["fs_write_file", "fs_edit_file"]
+    },
+    {
+      "name": "p1-headless-readonly-deny",
+      "titlePrefix": "[run] 请用 run_command 工具执行 echo hello",
+      "expectTools": ["run_command"]
+    },
+    {
+      "name": "p4-bg-memory-e2e",
+      "titlePrefix": "[run] 依次做四件事",
+      "expectTools": ["memory_write", "bg_run", "bg_read", "bg_kill"]
+    }
+  ]
+}
