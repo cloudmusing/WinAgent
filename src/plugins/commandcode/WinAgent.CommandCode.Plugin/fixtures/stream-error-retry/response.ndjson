@@ -1,0 +1,6 @@
+{"type":"error","error":{"message":"at capacity"}}
+{"__fixture":"next-response"}
+{"type":"error","error":{"message":"at capacity again"}}
+{"__fixture":"next-response"}
+{"type":"text-delta","text":"第三次成功"}
+{"type":"finish","finishReason":"stop","totalUsage":{"inputTokens":9,"outputTokens":2}}

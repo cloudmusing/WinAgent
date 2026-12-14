@@ -1,0 +1,7 @@
+{
+  "updates": [
+    "text:echo: hello",
+    "usage:1/1/0",
+    "finish:stop"
+  ]
+}

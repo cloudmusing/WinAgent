@@ -1,0 +1,70 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Command Code 伪装插件（Phase 1 蓝图 §7）——首个验证插件：把宿主内置的 CommandCodeChatClient
+       外化为按契约动态加载的 DLL。插件工程纪律（不变量 6）：独立 msbuild、不入宿主 sln；
+       分发单位 = bin\dist\commandcode\ 文件夹（dll + plugin.json + data/，绝不携带契约 DLL）。 -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>WinAgent.CommandCode.Plugin</AssemblyName>
+    <RootNamespace>WinAgent.CommandCode.Plugin</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Deterministic>true</Deterministic>
+    <Version>1.74.3</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 契约与共享单源程序集（MEAI.Abstractions/System.Text.Json）：正常编译引用；
+         分发包（dist/）只收插件本体+plugin.json+data（PackPluginDist 已过滤），
+         绝不携带契约 DLL（蓝图 §3.2 单源纪律）——运行时由宿主 AssemblyResolve 落宿主副本 -->
+    <ProjectReference Include="..\..\..\WinAgent.Plugins.Abstractions\WinAgent.Plugins.Abstractions.csproj" Private="false" />
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.7.0" />
+    <PackageReference Include="System.Text.Json" Version="10.0.9" />
+    <!-- Channels 属共享单源清单（不变量 2）：编译引用与宿主同版，运行时落宿主副本，分发包不带 -->
+    <PackageReference Include="System.Threading.Channels" Version="10.0.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- sidecar（蓝图 §7）：同一份 JSON 两用——Content 进分发包（协议漂移只换 data/），
+         EmbeddedResource 作同源末版快照兜底（R2-6：非空、与 sidecar 同一文件） -->
+    <Content Include="data\models.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="data\protocol.json" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="data\models.json" LogicalName="WinAgent.CommandCode.Plugin.data.models.json" />
+    <EmbeddedResource Include="data\protocol.json" LogicalName="WinAgent.CommandCode.Plugin.data.protocol.json" />
+    <!-- 夹具包（Phase 3 §3.2）：作者自测 + 宿主安装期校验共用 -->
+    <Content Include="fixtures\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="fixtures\**\*.ndjson" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>WinAgent.CommandCode.Plugin.Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <!-- 分发包组装：bin\{cfg}\net472\dist\commandcode\ = 插件 dll + plugin.json + data/（无契约/无 MEAI/无 STJ/无 Channels）。
+       DeployToHost=true 时直接铺进宿主输出目录的 plugins/（开发闭环）。 -->
+  <Target Name="PackPluginDist" AfterTargets="Build">
+    <PropertyGroup>
+      <DistDir>$(OutputPath)dist\commandcode</DistDir>
+      <HostPluginsDir Condition="'$(HostPluginsDir)' == ''">$(MSBuildThisFileDirectory)..\..\..\WinAgent\bin\$(Configuration)\plugins</HostPluginsDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <DistRootFiles Include="$(TargetPath)" />
+      <DistRootFiles Include="$(MSBuildThisFileDirectory)plugin.json" />
+      <DistDataFiles Include="$(MSBuildThisFileDirectory)data\*.json" />
+      <DistFixtureFiles Include="$(MSBuildThisFileDirectory)fixtures\**\*.json" />
+      <DistFixtureFiles Include="$(MSBuildThisFileDirectory)fixtures\**\*.ndjson" />
+    </ItemGroup>
+    <Copy SourceFiles="@(DistRootFiles)" DestinationFolder="$(DistDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(DistDataFiles)" DestinationFolder="$(DistDir)\data" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(DistFixtureFiles)" DestinationFiles="@(DistFixtureFiles->'$(DistDir)\fixtures\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="插件分发包: $(DistDir)" />
+    <Copy Condition="'$(DeployToHost)' == 'true'" SourceFiles="@(DistRootFiles)" DestinationFolder="$(HostPluginsDir)\commandcode" SkipUnchangedFiles="true" />
+    <Copy Condition="'$(DeployToHost)' == 'true'" SourceFiles="@(DistDataFiles)" DestinationFolder="$(HostPluginsDir)\commandcode\data" SkipUnchangedFiles="true" />
+    <Copy Condition="'$(DeployToHost)' == 'true'" SourceFiles="@(DistFixtureFiles)" DestinationFiles="@(DistFixtureFiles->'$(HostPluginsDir)\commandcode\fixtures\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Message Condition="'$(DeployToHost)' == 'true'" Importance="high" Text="已铺到宿主插件目录: $(HostPluginsDir)\commandcode" />
+  </Target>
+
+</Project>

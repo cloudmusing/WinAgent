@@ -1,0 +1,13 @@
+{
+  "id": "commandcode",
+  "name": "Command Code 网关伪装",
+  "version": "1.74.3",
+  "contract_major": 1,
+  "assembly": "WinAgent.CommandCode.Plugin.dll",
+  "author": "WinAgent",
+  "description": "把本 harness 伪装成 Command Code (cmdc) CLI，经其 /alpha/generate 网关对话（协议逆向同步 cmdc 1.74.3）",
+  "homepage": "",
+  "credential_files": ["~/.commandcode/auth.json"],
+  "provider_hints": ["commandcode", "cmdc", "commandcode.ai"],
+  "priority": 100
+}

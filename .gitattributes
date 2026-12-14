@@ -1,0 +1,3 @@
+﻿# build.cmd 是 GBK 编码的批处理文件：换行必须是 CRLF，
+# 否则 cmd.exe 解析 :label / goto 会出错。锁定它，不受 core.autocrlf 影响。
+build.cmd text eol=crlf

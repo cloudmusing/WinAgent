@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 插件契约程序集（Phase 1 蓝图 §4）：netstandard2.0，除 MEAI.Abstractions 零依赖；
+       禁止引用宿主任何类型（ModelConfig/FetchedModel 等由契约自带轻量类型隔离）。
+       契约演进纪律：禁默认接口方法（netfx TypeLoadException），只加不删，
+       新能力走可选能力接口或 IHarnessPlugin2（蓝图 §4.1）。 -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>WinAgent.Plugins.Abstractions</RootNamespace>
+    <AssemblyName>WinAgent.Plugins.Abstractions</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Deterministic>true</Deterministic>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- 与宿主同版（单源纪律：宿主/插件/契约三方 MEAI 主版本一致） -->
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.7.0" />
+  </ItemGroup>
+
+</Project>

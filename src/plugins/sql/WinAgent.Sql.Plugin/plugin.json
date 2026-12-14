@@ -1,0 +1,13 @@
+{
+  "id": "sql",
+  "name": "SQL Server 工作台",
+  "version": "1.0.0",
+  "contract_major": 1,
+  "assembly": "WinAgent.Sql.Plugin.dll",
+  "author": "WinAgent",
+  "description": "SQL Server 工作台右栏页签（服务器/数据库/表树 + 编辑器 + 结果区 + 执行计划入口）与 sql_* 工具族（面板状态感知/只读闸查询/强审批执行/编辑器写回）——面板与 AI 共享同一连接会话",
+  "homepage": "",
+  "credential_files": [],
+  "provider_hints": [],
+  "priority": 0
+}

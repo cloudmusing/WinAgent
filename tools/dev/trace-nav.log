@@ -1,0 +1,5 @@
+START
+17:21:43 main ok
+17:21:43 mgr invoked
+17:21:52 WINDOW [WinAgent ¡ª WinAgent]
+17:21:52 FAIL manager window not open

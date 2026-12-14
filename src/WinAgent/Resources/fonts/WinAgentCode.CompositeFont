@@ -1,0 +1,54 @@
+﻿<FontFamily
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/composite-font"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:System="clr-namespace:System;assembly=mscorlib"
+    Baseline="0.9"
+    LineSpacing="1.32">
+
+  <!-- 聊天代码系字体（工具/思考结果框、代码块、子智能体文本流）。
+
+       为什么不用 "Consolas, Segoe UI Symbol" 回退串：WPF 组合字体的行距度量
+       取首个家族（Consolas LineSpacing=1.171em），而这些框里大量是中文——
+       中文墨迹高度按 ~1.2em+ 排，1.171em 的行高让中文行贴死（2026-10-04
+       用户反馈"行文字贴太紧"）。组合字体文件允许显式声明 LineSpacing，这里
+       取 1.32（与正文雅黑一致），同时把 CJK 显式映射到雅黑（原先靠系统
+       字体链接兜底，机器相关）。
+
+       ASCII 仍由 Consolas 承担（等宽不变）；符号/emoji 走 Segoe UI Symbol。
+       注意：TextBox 没有 LineHeight 属性，组合字体度量是唯一能放宽这些
+       TextBox 行距的机制。 -->
+
+  <FontFamily.FamilyNames>
+    <System:String x:Key="en-US">WinAgent Code</System:String>
+    <System:String x:Key="zh-CN">WinAgent Code</System:String>
+  </FontFamily.FamilyNames>
+
+  <FontFamily.FamilyMaps>
+    <!--
+        Hangul Jamo            1100-11FF
+        CJK Radicals           2E80-2EFF
+        CJK Symbols/Punct      3000-303F
+        Hiragana/Katakana      3040-30FF
+        Bopomofo etc           3100-318F, 31F0-31FF
+        Enclosed CJK           3200-32FF
+        CJK Ext A              3400-4DBF
+        CJK Unified            4E00-9FFF
+        Yi Syllables           A000-A4CF
+        Hangul Jamo Ext/A      A960-A97F, AC00-D7FF
+        CJK Compat             F900-FAFF
+        CJK Compat Forms       FE30-FE4F
+        Halfwidth/Fullwidth    FF00-FFEF
+    -->
+    <FontFamilyMap
+        Unicode     = "1100-11FF, 2E80-2EFF, 3000-303F, 3040-30FF, 3100-318F, 31F0-31FF, 3200-32FF, 3400-4DBF, 4E00-9FFF, A000-A4CF, A960-A97F, AC00-D7FF, F900-FAFF, FE30-FE4F, FF00-FFEF"
+        Target      = "Microsoft YaHei"
+        Scale       = "1.0" />
+    <!-- 其余（ASCII/拉丁/符号/emoji，含 SMP）：Consolas 打头保等宽，缺字回落 Symbol/雅黑。
+         注意 FontFamilyMap.Unicode 不接受 "*" 通配（实测 FormatException），
+         用全覆盖区段 0000-10FFFF 兜底——映射按声明顺序首中生效，CJK 已被上一条截走。 -->
+    <FontFamilyMap
+        Unicode     = "0000-10FFFF"
+        Target      = "Consolas, Segoe UI Symbol, Microsoft YaHei"
+        Scale       = "1.0" />
+  </FontFamily.FamilyMaps>
+</FontFamily>
